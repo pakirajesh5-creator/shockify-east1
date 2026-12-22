@@ -1,17 +1,35 @@
+
 <?php
-	if(basename($_SERVER['SCRIPT_FILENAME']) == basename(__FILE__)) die('{"errors":[{"code":401,"message":"Unauthorized"}]}');
-	
-	define('DB_HOST', 'SHOCK');
-	define('DB_NAME', 'IFY');
-	define('DB_PASSWORD','1234');
-	define('ERROR_MESSAGE', 'Failed to connect to database!');
+if (basename($_SERVER['SCRIPT_FILENAME']) == basename(__FILE__)) {
+    die('{"errors":[{"code":401,"message":"Unauthorized"}]}');
+}
 
-	try{
-		$db = new PDO('mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=gbk', DB_USERNAME, DB_PASSWORD);
+define('DB_HOST', getenv('MYSQLHOST'));
+define('DB_NAME', getenv('MYSQLDATABASE'));
+define('DB_USERNAME', getenv('MYSQLUSER'));
+define('DB_PASSWORD', getenv('MYSQLPASSWORD'));
+define('DB_PORT', getenv('MYSQLPORT') ?: 3306);
 
-	}catch( PDOException $Exception ) {
+define('ERROR_MESSAGE', 'Failed to connect to database!');
 
-		error_log('ERROR: '.$Exception->getMessage().' - '.$_SERVER['REQUEST_URI'].' at '.date('l jS \of F, Y, h:i:s A')."\n", 3, 'error.log');
-		die(ERROR_MESSAGE);
-	}
+try {
+    $dsn = 'mysql:host=' . DB_HOST .
+           ';port=' . DB_PORT .
+           ';dbname=' . DB_NAME .
+           ';charset=utf8mb4';
+
+    $db = new PDO($dsn, DB_USERNAME, DB_PASSWORD, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+    ]);
+
+} catch (PDOException $Exception) {
+    error_log(
+        'Database error: ' . $Exception->getMessage() . PHP_EOL,
+        3,
+        __DIR__ . '/error.log'
+    );
+
+    die(ERROR_MESSAGE);
+}
 ?>
