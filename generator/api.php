@@ -1,24 +1,42 @@
+
 <?php
-function checkerusername($user){
-    $ch = file_get_contents("https://api.roblox.com/users/get-by-username?username=$user");
-    $json = json_decode($ch, true);
-if($ch == '{"success":false,"errorMessage":"User not found"}'){
-    $error = "Username doesn't exist!";
-    return $error;
-}else{
-    $userId = $json["Id"];
-    $ch1 = file_get_contents("https://users.roblox.com/v1/users/$userId");
-    $json1 = json_decode($ch1, true);
-if($json1["isBanned"] == "true"){
-    $error = "User is banned";
-    return $error;
-}if($json1["name"] == "Roblox"){
-    $error = "Error 69";
-    return $error;
-}  else{
-return "success";
+
+$username = "roblox";
+
+$url = "https://users.roblox.com/v1/usernames/users";
+
+$data = json_encode([
+    "usernames" => [$username],
+    "excludeBannedUsers" => false
+]);
+
+$options = [
+    "http" => [
+        "method" => "POST",
+        "header" => "Content-Type: application/json\r\n",
+        "content" => $data,
+        "ignore_errors" => true,
+        "timeout" => 15
+    ]
+];
+
+$context = stream_context_create($options);
+$response = file_get_contents($url, false, $context);
+
+if ($response === false) {
+    die("Could not contact Roblox API.");
 }
+
+$result = json_decode($response, true);
+
+if (!isset($result["data"][0]["id"])) {
+    die("Username not found or Roblox returned an unexpected response.");
 }
-}
-echo checkerusername("roblox");
+
+echo "Roblox API connection successful!<br>";
+echo "Username: " .
+    htmlspecialchars($result["data"][0]["name"]) . "<br>";
+echo "User ID: " .
+    htmlspecialchars((string)$result["data"][0]["id"]);
+
 ?>
