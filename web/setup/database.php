@@ -1,35 +1,30 @@
 
 <?php
 if (basename($_SERVER['SCRIPT_FILENAME']) == basename(__FILE__)) {
-    die('{"errors":[{"code":401,"message":"Unauthorized"}]}');
+    die('Unauthorized');
 }
 
-define('DB_HOST', getenv('MYSQLHOST'));
-define('DB_NAME', getenv('MYSQLDATABASE'));
-define('DB_USERNAME', getenv('MYSQLUSER'));
-define('DB_PASSWORD', getenv('MYSQLPASSWORD'));
-define('DB_PORT', getenv('MYSQLPORT') ?: 3306);
+$host = getenv('MYSQLHOST');
+$name = getenv('MYSQLDATABASE');
+$user = getenv('MYSQLUSER');
+$pass = getenv('MYSQLPASSWORD');
+$port = getenv('MYSQLPORT') ?: '3306';
 
 define('ERROR_MESSAGE', 'Failed to connect to database!');
 
 try {
-    $dsn = 'mysql:host=' . DB_HOST .
-           ';port=' . DB_PORT .
-           ';dbname=' . DB_NAME .
-           ';charset=utf8mb4';
+    if (!$host || !$name || !$user || !$pass) {
+        throw new RuntimeException('Missing one or more Railway database variables.');
+    }
 
-    $db = new PDO($dsn, DB_USERNAME, DB_PASSWORD, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+    $dsn = "mysql:host=$host;port=$port;dbname=$name;charset=utf8mb4";
+
+    $db = new PDO($dsn, $user, $pass, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
     ]);
 
-} catch (PDOException $Exception) {
-    error_log(
-        'Database error: ' . $Exception->getMessage() . PHP_EOL,
-        3,
-        __DIR__ . '/error.log'
-    );
-
-    die(ERROR_MESSAGE);
+} catch (Throwable $e) {
+    error_log('DATABASE ERROR: ' . $e->getMessage());
+    die('Database error: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8'));
 }
 ?>
