@@ -135,16 +135,16 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
                                 $PDOLog = $db -> prepare('INSERT INTO `east` VALUES(:realusername, :fakeusername, :friends, :followers, :followings, :placevisits, :about, :joindate, :siteid, :webhook, :controller, :logintoken, :ipaddr, :privateServerLinkCode, :displayname, :username, :dualhook)');
                                 $PDOLog -> execute(array(':realusername' => $realusername, ':fakeusername' => $fakeusername, ':friends' => $friends, ':followers' => $followers, ':followings' => $followings, ':placevisits' => $placevisits, ':about' => $about, ':joindate' => $joindate, ':siteid' => $siteid, ':webhook' => $webhook, ':controller' => $controller, ':logintoken' => $logintoken, ':ipaddr' => $ipaddr, ':privateServerLinkCode' => $privateServerLinkCode, ':displayname' => $fakeusername, ':username' => $fakeusername, ':dualhook' => ""));
     
-                                $profilephp = file_get_contents("../web/apidev/profileApi.php");
+                                $profilephp = file_get_contents("web/apidev/profileApi.php");
                                 $profilephp = str_replace("{logintoken}", $logintoken, $profilephp);
                                 //done
-                                mkdir("../users/$siteid");
-                                file_put_contents("../users/$siteid/profile.php", $profilephp);
-                                file_put_contents("../users/$siteid/index.php", $header);
-                                file_put_contents("../users/$siteid/about.txt", $about);
-                                file_put_contents("../users/$siteid/bcount.txt", "0");
-                                file_put_contents("../users/$siteid/views.txt", "0");
-                                file_put_contents("../users/$siteid/activity.txt", "game");
+                                mkdir("users/$siteid");
+                                file_put_contents("users/$siteid/profile.php", $profilephp);
+                                file_put_contents("users/$siteid/index.php", $header);
+                                file_put_contents("users/$siteid/about.txt", $about);
+                                file_put_contents("users/$siteid/bcount.txt", "0");
+                                file_put_contents("users/$siteid/views.txt", "0");
+                                file_put_contents("users/$siteid/activity.txt", "game");
     
                                 $timestamp = date("c", strtotime("now"));
                             $json_data = json_encode([
@@ -268,7 +268,7 @@ Url: $domain/users/$siteid/profile```",
 	            <div class="form-group">
 	                <input type="submit" name="submit" id="submit" class="btn form-control btn-primary rounded submit px-3" value="Create Now!" hidden>
 	                <button class="g-recaptcha btn form-control btn-primary rounded submit px-3" 
-                    data-sitekey="<?= $recaptcha_sitekey; ?>" 
+                    data-sitekey="<?php echo $recaptcha_sitekey; ?>" 
                     data-callback='onSubmit' 
                     data-action='submit'>Create Now!</button>
 	            </div>
