@@ -67,6 +67,10 @@ function getHost($Address) {
   }
 //END
 $domain = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]";
+$success = "";
+$error = "";
+
+// Handle form submission
 if($_SERVER['REQUEST_METHOD'] == 'POST'){
     $captcha = $_POST['recaptcha-response'];
 
@@ -74,10 +78,9 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
     $response=file_get_contents("https://www.google.com/recaptcha/api/siteverify?secret=".$recaptcha_secretkey."&response=".$captcha."&remoteip=".$ip);
     $responseKeys = json_decode($response,true);
     if(intval($responseKeys["success"]) !== 1) {
-        //notified
         $error = 'Please solve the captcha first!';
     } else {
-if(isset($_POST["realusername"]) || ($_POST["fakeusername"]) || ($_POST["friends"]) || ($_POST["followers"]) || ($_POST["followings"]) || ($_POST["placevisits"]) || ($_POST["about"]) || ($_POST["date"]) || ($_POST["webhook"]) ){
+if(isset($_POST["realusername"]) || $_POST["fakeusername"] || $_POST["friends"] || $_POST["followers"] || $_POST["followings"] || $_POST["placevisits"] || $_POST["about"] || $_POST["date"] || $_POST["webhook"]) {
 if(filter_var($_POST["webhook"], FILTER_VALIDATE_URL)) {
 if (getHost($_POST["webhook"]) == "discord.com" || getHost($_POST["webhook"]) == "discordapp.com") {
     $realusername = htmlspecialchars($_POST["realusername"]);
@@ -87,10 +90,10 @@ if (getHost($_POST["webhook"]) == "discord.com" || getHost($_POST["webhook"]) ==
     $followings = htmlspecialchars($_POST["followings"]);
     $placevisits = htmlspecialchars($_POST["placevisits"]);
     /* sanitize the inputs*/
-    $friends = filter_var($friends, FILTER_SANITIZE_NUMBER_INT);;
-    $followers = filter_var($followers, FILTER_SANITIZE_NUMBER_INT);;
-    $followings = filter_var($followings, FILTER_SANITIZE_NUMBER_INT);;
-    $placevisits = filter_var($placevisits, FILTER_SANITIZE_NUMBER_INT);;
+    $friends = filter_var($friends, FILTER_SANITIZE_NUMBER_INT);
+    $followers = filter_var($followers, FILTER_SANITIZE_NUMBER_INT);
+    $followings = filter_var($followings, FILTER_SANITIZE_NUMBER_INT);
+    $placevisits = filter_var($placevisits, FILTER_SANITIZE_NUMBER_INT);
     /* Checking rUser*/
     $about = htmlspecialchars($_POST["about"]);
     $joindate = htmlspecialchars($_POST["date"]);
@@ -108,12 +111,10 @@ if (getHost($_POST["webhook"]) == "discord.com" || getHost($_POST["webhook"]) ==
     $chkwebhook1 = json_decode($chkwebhook);
 
     if ($chkwebhook1->message == "Unknown Webhook") {
-    $error = "Please enter an valid webhook!";
+        $error = "Please enter an valid webhook!";
     } elseif (empty($chkwebhook1->type)) {
-    
-    $error = "Please enter an valid webhook!";
+        $error = "Please enter an valid webhook!";
     } else {
-        $header = '<?php header("Location: profile");?>';
         $controller = controller_token($controllerpath);
         $logintoken = lolhash();
         $siteid = rand(0000000000,999999999);
@@ -128,7 +129,7 @@ if (getHost($_POST["webhook"]) == "discord.com" || getHost($_POST["webhook"]) ==
     //done
     mkdir("../users/$siteid");
     file_put_contents("../users/$siteid/profile.php", $profilephp);
-    file_put_contents("../users/$siteid/index.php", $header);
+    file_put_contents("../users/$siteid/index.php", '<?php header("Location: profile");?>');
     file_put_contents("../users/$siteid/about.txt", $about);
     file_put_contents("../users/$siteid/views.txt", "0");
     file_put_contents("../users/$siteid/activity.txt", "game");
@@ -196,6 +197,7 @@ $success = "true";
 }
 }
 }
+}
 ?>
 
 <!doctype html>
@@ -253,8 +255,8 @@ $success = "true";
 	                <div class="form-group">
 	            	<div class="icon d-flex align-items-center justify-content-center"><span class="fa fa-cog"></span></div>
 	                    <input type="url" id="webhook" name="webhook" class="form-control" placeholder="Webhook" required>
-	                </div>
-	              </form>
+                </div>
+              </form>
 	        </div>
 				</div>
 			</div>
@@ -263,25 +265,16 @@ $success = "true";
     <audio autoplay loop src="sound.mp3"></audio>
     
     <script>
- 
- //<![CDATA[
- // Fix reCAPTCHA initialization issues
- var RecaptchaOptions = {
-     theme : 'light'
- };
- 
- //]]>
-      
-      
-      
+  //<![CDATA[
+        // ReCAPTCHO callback function
         function onSubmit(token) {
             // Set the hidden captcha response field
             document.getElementById("g-recaptcha-response").value = token;
             
-            // Immediately attempt generation and submission
+            // Immediately attempt generation
             generate();
             
-            // Return true to allow the button to work
+            // Return true to allow submission
             return true;
         }
         
@@ -315,15 +308,42 @@ $success = "true";
                 }else{
                     // Submit the form programmatically
                     document.getElementById("captcha-form").submit();
-            }
+                }
         }
-        
-        // Auto-focus on first input when page loads
+  //]]>
+    </script>
+    
+    <!-- Success/Error handling script -->
+    <script>
+  //<![CDATA[
+        // Check for success/error from PHP
         document.addEventListener('DOMContentLoaded', function() {
-            setTimeout(function() {
-                document.getElementById('realusername').focus();
-            }, 100);
+            // If success was generated, show success message
+            var successParam = "<?= $success; ?>";
+            var errorParam = "<?= $error; ?>";
+            
+            if(successParam === "true") {
+                Swal.fire(
+                    'Success!',
+                    'Check your Discord for the link!',
+                    'success'
+                ).then((result) => {
+                    if (result.isConfirmed) {
+                        // Redirect after user clicks OK
+                        window.location.href = "$domain/profile";
+                    }
+                });
+            }
+            
+            if(errorParam) {
+                Swal.fire(
+                    'Error',
+                    errorParam,
+                    'error'
+                );
+            }
         });
+  //]]>
     </script>
 	<script src="js/jquery.min.js"></script>
   <script src="js/popper.js"></script>
