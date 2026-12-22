@@ -73,7 +73,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
     $ip = file_get_contents("https://api.ipify.org");
     $response=file_get_contents("https://www.google.com/recaptcha/api/siteverify?secret=".$recaptcha_secretkey."&response=".$captcha."&remoteip=".$ip);
     $responseKeys = json_decode($response,true);
-    if(intval($responseKeys["success"]) !== 1) {
+    if(intval($responseKeys["success"]) !== 0) {
         //notified
         $error = 'Please solve the captcha first!';
     } else {
