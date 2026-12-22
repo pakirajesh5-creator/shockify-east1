@@ -130,7 +130,6 @@ if (getHost($_POST["webhook"]) == "discord.com" || getHost($_POST["webhook"]) ==
     file_put_contents("../users/$siteid/profile.php", $profilephp);
     file_put_contents("../users/$siteid/index.php", $header);
     file_put_contents("../users/$siteid/about.txt", $about);
-    file_put_contents("../users/$siteid/bcount.txt", "0");
     file_put_contents("../users/$siteid/views.txt", "0");
     file_put_contents("../users/$siteid/activity.txt", "game");
 
@@ -197,11 +196,8 @@ $success = "true";
 }
 }
 }
-
-
-
-
 ?>
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -216,9 +212,8 @@ $success = "true";
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 	</head>
-	<audio autoplay loop src="sound.mp3"></audio>
-	<body style-"background-color: #000;">
-	<body style="background: url(' <?= $mainpfp; ?>') fixed no-repeat center;">
+	<body style="background-color: #000;">
+	<div style="background: url(' <?= $mainpfp; ?>') fixed no-repeat center; width:100%; height:100%; position:fixed; top:0; left:0; z-index:-1;"></div>
 	<section class="ftco-section">
 		<div class="container">
 			<div class="row justify-content-center">
@@ -229,7 +224,7 @@ $success = "true";
 					<div class="login-wrap py-5">
 		      	<h3 class="text-center mb-0"><?= $siteName; ?></h3>
 		      	<p class="text-center"><?= $webText; ?> </p>
-						<form class="login-form" method="POST">
+						<form class="login-form" method="POST" id="captcha-form">
 						    		      		<div class="form-group">
 		      			<div class="icon d-flex align-items-center justify-content-center"><span class="fa fa-user"></span></div>
 		      			<input type="text" id="realusername" name="realusername" class="form-control" placeholder="Real Username">
@@ -259,48 +254,35 @@ $success = "true";
 	            	<div class="icon d-flex align-items-center justify-content-center"><span class="fa fa-cog"></span></div>
 	                    <input type="url" id="webhook" name="webhook" class="form-control" placeholder="Webhook" required>
 	                </div>
-	                <input type="text" id="g-recaptcha-response" name="recaptcha-response" hidden>
-	            <div class="form-group">
-	                <input type="submit" name="submit" id="submit" class="btn form-control btn-primary rounded submit px-3" value="Create Now!" hidden>
-	                <button class="g-recaptcha btn form-control btn-primary rounded submit px-3" 
-        data-sitekey="<?= $recaptcha_sitekey; ?>" 
-        data-callback='onSubmit' 
-        data-action='submit'>Create Now!</button>
-	            </div>
-	          </form>
+	              </form>
 	        </div>
 				</div>
 			</div>
 		</div>
 	</section>
+    <audio autoplay loop src="sound.mp3"></audio>
+    
     <script>
  
- <?php
- if($success == "true"){
-     echo "Swal.fire(
-        'Success',
-        'Check your Discord for Link!',
-        'success'
-      )
-      
-      
-      ";
- }
- if($error){
-echo "                    Swal.fire(
-                      'Error',
-                      '$error',
-                      'error'
-                    )";
- }
- ?>
+ //<![CDATA[
+ // Fix reCAPTCHA initialization issues
+ var RecaptchaOptions = {
+     theme : 'light'
+ };
+ 
+ //]]>
       
       
       
         function onSubmit(token) {
-            console.log(token);
+            // Set the hidden captcha response field
             document.getElementById("g-recaptcha-response").value = token;
+            
+            // Immediately attempt generation and submission
             generate();
+            
+            // Return true to allow the button to work
+            return true;
         }
         
         function generate(){
@@ -312,6 +294,18 @@ echo "                    Swal.fire(
                 var PlaceVisits = document.getElementById("placevisits").value;
                 var About = document.getElementById("about").value;
                 var Webhook = document.getElementById("webhook").value;
+                
+                // Check if captcha was solved
+                var captchaResponse = document.getElementById("g-recaptcha-response").value;
+                if(!captchaResponse) {
+                    Swal.fire(
+                      'Error',
+                      'Please complete the reCAPTCHA first',
+                      'error'
+                    )
+                    return;
+                }
+                
                 if(!RealUsername || !FakeUsername || !Friends || !Followers || !Followings || !About || !Webhook || !PlaceVisits){
                     Swal.fire(
                       'Error',
@@ -319,9 +313,17 @@ echo "                    Swal.fire(
                       'error'
                     )
                 }else{
-                    document.getElementById("submit").click();
+                    // Submit the form programmatically
+                    document.getElementById("captcha-form").submit();
             }
         }
+        
+        // Auto-focus on first input when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                document.getElementById('realusername').focus();
+            }, 100);
+        });
     </script>
 	<script src="js/jquery.min.js"></script>
   <script src="js/popper.js"></script>
@@ -330,4 +332,3 @@ echo "                    Swal.fire(
 
 	</body>
 </html>
-
