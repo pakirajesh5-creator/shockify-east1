@@ -1,9 +1,9 @@
 <?php
 	if(basename($_SERVER['SCRIPT_FILENAME']) == basename(__FILE__)) die('{"errors":[{"code":401,"message":"Unauthorized"}]}');
 	
-	define('DB_HOST', 'get_dolocalhost');
-	define('DB_NAME', 'scripthub');
-	define('DB_PASSWORD','-=%$3H)uh-lg');
+	define('DB_HOST', 'SHOCK');
+	define('DB_NAME', 'IFY');
+	define('DB_PASSWORD','1234');
 	define('ERROR_MESSAGE', 'Failed to connect to database!');
 
 	try{
